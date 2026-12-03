@@ -82,6 +82,7 @@ h1{font-family:var(--f-display);color:var(--navy);font-size:28px;line-height:1.3
 .note.amber b{color:var(--amber-ink)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:6px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card .eyebrow{color:var(--gold);font-weight:700;font-size:15px;margin-bottom:2px;font-variant-numeric:tabular-nums}
 .card h3{margin:0 0 6px;font-size:17px;color:var(--navy);font-weight:700}
 .card p{margin:0;color:var(--muted);font-size:14px}
 .card ul{margin:6px 0 0;padding-left:18px;color:var(--ink);font-size:14px}
@@ -214,12 +215,12 @@ window.addEventListener("hashchange",()=>{const h=location.hash.match(/^#p(\d+)$
 
 function allSteps(p){return p.steps.flat();}
 function textCards(p){
-  // merge short single-line blocks with the following block as title + body
   const out=[]; const T=p.texts;
   for(let i=0;i<T.length;i++){
-    const b=T[i];
-    if(b.length===1 && b[0].t.length<=24 && T[i+1] && !(T[i+1].length>1 && T[i+1][0].b)){
-      out.push({h:b[0].t,lines:T[i+1]}); i++; continue;
+    const b=T[i], nx=T[i+1];
+    if(b.length===1 && b[0].t.length<=24 && nx){
+      if(nx[0].b){ out.push({e:b[0].t,h:nx[0].t,lines:nx.slice(1)}); i++; continue; }
+      out.push({h:b[0].t,lines:nx}); i++; continue;
     }
     if(b[0].b && b.length>1) out.push({h:b[0].t,lines:b.slice(1)}); else out.push({h:"",lines:b});
   }
@@ -277,7 +278,7 @@ function cardsHTML(p){
   const c=textCards(p); if(!c.length) return "";
   return `<div class="cards">${c.map(x=>{
     const bul=x.lines.filter(l=>l.bullet), other=x.lines.filter(l=>!l.bullet);
-    return `<div class="card">${x.h?`<h3>${esc(x.h)}</h3>`:""}${other.map(l=>l.b?`<h3>${esc(l.t)}</h3>`:`<p>${esc(l.t)}</p>`).join("")}${bul.length?`<ul>${bul.map(l=>`<li>${esc(l.t)}</li>`).join("")}</ul>`:""}</div>`;}).join("")}</div>`;
+    return `<div class="card">${x.e?`<div class="eyebrow">${esc(x.e)}</div>`:""}${x.h?`<h3>${esc(x.h)}</h3>`:""}${other.map(l=>l.b?`<h3>${esc(l.t)}</h3>`:`<p>${esc(l.t)}</p>`).join("")}${bul.length?`<ul>${bul.map(l=>`<li>${esc(l.t)}</li>`).join("")}</ul>`:""}</div>`;}).join("")}</div>`;
 }
 function tableHTML(p){if(!p.table)return "";const [hd,...rows]=p.table;return `<div style="overflow-x:auto;margin-top:6px"><table class="tbl"><thead><tr>${hd.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;}
 
